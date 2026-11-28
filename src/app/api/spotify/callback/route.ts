@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const error = request.nextUrl.searchParams.get("error");
+  const state = request.nextUrl.searchParams.get("state");
+  const expectedState = process.env.SPOTIFY_OAUTH_STATE;
 
   if (error) {
     return NextResponse.json({ error }, { status: 400 });
@@ -10,6 +12,10 @@ export async function GET(request: NextRequest) {
 
   if (!code) {
     return NextResponse.json({ error: "No code provided" }, { status: 400 });
+  }
+
+  if (!expectedState || !state || state !== expectedState) {
+    return NextResponse.json({ error: "Invalid OAuth state" }, { status: 400 });
   }
 
   const clientId = process.env.SPOTIFY_CLIENT_ID;

@@ -70,11 +70,12 @@ To make it work locally, set these in `.env.local`:
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REFRESH_TOKEN=
+SPOTIFY_OAUTH_STATE=
 # optional, defaults to the prod redirect:
 SPOTIFY_REDIRECT_URI=http://localhost:3000/api/spotify/callback
 ```
 
-To mint a refresh token, hit Spotify's authorize endpoint with the `user-top-read` scope pointing at `/api/spotify/callback` — the route returns the `refresh_token` for you to save as `SPOTIFY_REFRESH_TOKEN`.
+To mint a refresh token, generate a random value for `SPOTIFY_OAUTH_STATE`, include the same value as the `state` query parameter in Spotify's authorize URL, and point the URL at `/api/spotify/callback`. The route returns the `refresh_token` for you to save as `SPOTIFY_REFRESH_TOKEN`.
 
 ## Fonts
 

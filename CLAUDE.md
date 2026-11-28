@@ -67,6 +67,7 @@ Required for the music card to work in dev:
 - `SPOTIFY_CLIENT_ID`
 - `SPOTIFY_CLIENT_SECRET`
 - `SPOTIFY_REFRESH_TOKEN` (obtain via `/api/spotify/callback` flow)
+- `SPOTIFY_OAUTH_STATE` (random value that must match the OAuth callback `state`)
 - `SPOTIFY_REDIRECT_URI` (optional; defaults to the prod URL)
 
 `.env` and `.env.local` exist locally and are gitignored.
