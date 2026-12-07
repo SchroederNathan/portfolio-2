@@ -63,26 +63,30 @@ export default function HeroSection() {
         </div>
       </Reveal>
       <Reveal delay={0.3}>
-        <p className="text-lg text-muted mb-8">
-          Mobile apps should feel{" "}
-          <span
-            className="italic font-exposure text-foreground"
-            style={{ fontFamily: "Exposure-30" }}
-          >
-            unique
-          </span>
-          . Too many blend together, especially in the age of AI. That&apos;s
-          why I love making custom interactions and{" "}
-          <span
-            className="italic font-exposure text-foreground"
-            style={{ fontFamily: "Exposure-30" }}
-          >
-            experiences
-          </span>{" "}
-          that give an app its own personality. At Expo, that means building
-          scalable apps for massive companies and showing developers how to do
-          the same with our tooling.
-        </p>
+        <div className="space-y-4 text-lg text-muted mb-8">
+          <p>
+            Mobile apps should feel{" "}
+            <span
+              className="italic font-exposure text-foreground"
+              style={{ fontFamily: "Exposure-30" }}
+            >
+              unique
+            </span>
+            . Too many blend together, especially in the age of AI. That&apos;s
+            why I love making custom interactions and{" "}
+            <span
+              className="italic font-exposure text-foreground"
+              style={{ fontFamily: "Exposure-30" }}
+            >
+              experiences
+            </span>{" "}
+            that give an app its own personality.
+          </p>
+          <p>
+            At Expo, that means building scalable apps for massive companies and
+            showing developers how to do the same with our tooling.
+          </p>
+        </div>
       </Reveal>
     </div>
   );
