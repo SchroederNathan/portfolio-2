@@ -88,7 +88,7 @@ const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
               e.stopPropagation();
               window.open(project.url, "_blank", "noopener,noreferrer");
             }}
-            className="flex items-center justify-between gap-2 pt-3 cursor-pointer opacity-0 blur-[4px] -translate-y-2 group-hover:opacity-100 group-hover:blur-0 group-hover:translate-y-0 transition-[opacity,transform,filter] duration-200 ease-out"
+            className="flex items-center justify-between gap-2 pt-3 cursor-pointer opacity-0 blur-[4px] -translate-y-2 group-hover:opacity-100 group-hover:blur-[0px] group-hover:translate-y-0 transition-[opacity,transform,filter] duration-200 ease-out"
           >
             <span className="text-xs text-muted truncate flex-1">
               {project.url}

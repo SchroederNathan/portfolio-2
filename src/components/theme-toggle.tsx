@@ -15,13 +15,13 @@ const ThemeToggle = () => {
     >
       <span
         aria-hidden="true"
-        className="absolute opacity-0 scale-50 -rotate-90 blur-[10px] dark:opacity-100 dark:scale-100 dark:rotate-0 dark:blur-0 transition-[opacity,transform,filter] duration-400 ease-in-out motion-reduce:scale-100 motion-reduce:rotate-0 motion-reduce:blur-0 motion-reduce:transition-opacity motion-reduce:duration-150"
+        className="absolute opacity-0 scale-50 -rotate-90 blur-[10px] dark:opacity-100 dark:scale-100 dark:rotate-0 dark:blur-[0px] transition-[opacity,transform,filter] duration-400 ease-in-out motion-reduce:scale-100 motion-reduce:rotate-0 motion-reduce:blur-[0px] motion-reduce:transition-opacity motion-reduce:duration-150"
       >
         <MoonIcon className="text-muted group-hover:text-foreground transition-colors duration-200" />
       </span>
       <span
         aria-hidden="true"
-        className="absolute opacity-100 scale-100 rotate-0 blur-0 dark:opacity-0 dark:scale-50 dark:rotate-90 dark:blur-[10px] transition-[opacity,transform,filter] duration-400 ease-in-out motion-reduce:scale-100 motion-reduce:rotate-0 motion-reduce:blur-0 motion-reduce:transition-opacity motion-reduce:duration-150"
+        className="absolute opacity-100 scale-100 rotate-0 blur-[0px] dark:opacity-0 dark:scale-50 dark:rotate-90 dark:blur-[10px] transition-[opacity,transform,filter] duration-400 ease-in-out motion-reduce:scale-100 motion-reduce:rotate-0 motion-reduce:blur-[0px] motion-reduce:transition-opacity motion-reduce:duration-150"
       >
         <SunIcon className="text-muted group-hover:text-foreground transition-colors duration-200" />
       </span>
