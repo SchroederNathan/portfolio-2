@@ -66,26 +66,23 @@ export default function HeroSection() {
       </Reveal>
       <Reveal delay={0.3}>
         <p className="text-lg text-muted mb-8">
-          I build cool stuff that actually feels good to use whether it&apos;s a
-          personal/internal tool or a large-scale application. I care about
-          the details.{" "}
+          I love mobile dev, and it&apos;s all I do now. At Expo, I build
+          scalable apps for massive companies and show developers how to ship
+          with our tooling. Making apps feel{" "}
           <span
             className="italic font-exposure text-foreground"
             style={{ fontFamily: "Exposure-30" }}
           >
-            elegant
+            fast
           </span>{" "}
-          UI,{" "}
+          and{" "}
           <span
             className="italic font-exposure text-foreground"
             style={{ fontFamily: "Exposure-30" }}
           >
-            great
+            native
           </span>{" "}
-          performance, and code that doesn&apos;t feel like a mess. <br />{" "}
-          <br />I dabble in a lot of frontend and backend frameworks, but
-          currently I&apos;m focused on React Native development and NextJS
-          for web.
+          never gets old.
         </p>
       </Reveal>
     </div>
