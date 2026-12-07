@@ -1,0 +1,30 @@
+## Overview
+
+Expo Services is the official mobile companion app for Expo Application Services (EAS), currently in beta at [expo-services.expo.app](https://expo-services.expo.app). It brings builds, submissions, updates, workflows, logs, and production telemetry to iOS and Android so teams can monitor and manage their apps away from a laptop.
+
+## The Challenge
+
+Shipping mobile apps means keeping an eye on long-running builds, store submissions, OTA updates, and production health after you step away from your desk. Squeezing a dense web dashboard into a phone screen rarely feels fast or dependable.
+
+- Surface active users, startup times, errors, and recent workflow runs on a single glanceable overview
+- Make deep inspection of build logs, update groups, submissions, and project settings fast on touch screens
+- Support every Apple and Android form factor cleanly, from compact phones to iPad split views and foldable layouts
+- Keep native platform feel, dark mode contrast, and accessibility standards high across both platforms
+
+## The Solution
+
+We built dedicated native experiences tailored to each platform rather than wrapping a mobile web view.
+
+On iOS and iPadOS, the app is built with **Exact**, rendering real UIKit navigation, adaptive iPad sidebars, native iOS Home Screen widgets, and smooth chart and log views backed by TypeScript data sources and native Apple modules. On Android, the app is built with **Expo** and **@expo/ui** (Jetpack Compose) alongside TanStack Query, LegendList, and Skia charts.
+
+## Key Features
+
+- **Project Overview & EAS Observe:** Track active users, error trends, and iOS/Android Time to Interactive (TTI) across configurable time windows.
+- **Workflows, Builds & Logs:** Inspect workflow runs, individual jobs, and streaming logs, or trigger workflows directly from mobile.
+- **Updates & Submissions:** Monitor EAS Update rollouts and App Store / Google Play submission status across accounts and projects.
+- **Home Screen Widgets:** Three configurable iOS widgets for Active Users, Errors, and Startup metrics backed by a local widget cache.
+- **Multi-Device Layouts:** Adaptive layouts across iPhone portrait and landscape, iPad regular and collapsed sidebars, foldables, Light and Dark modes, and Dynamic Type.
+
+## Technical Highlights
+
+I contributed across both the iOS and Android codebases, focusing heavily on navigation architecture, adaptive iPad and landscape chrome, scroll-edge polish, EAS Observe screens, widget caching, and dark-mode visual hierarchy. Both apps are verified continuously against automated contract and live device layout checks to keep every screen fast and consistent as EAS expands.

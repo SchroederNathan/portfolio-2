@@ -1,0 +1,32 @@
+## Overview
+
+Amber is an open-source save-it-for-later app built with **Expo** and **Convex**, available on [GitHub](https://github.com/SchroederNathan/amber). Drop in a link, photo, screenshot, or quick note and Amber extracts the content, writes a title and short summary, tags it, and files it into the right collection in a warm masonry feed.
+
+## The Challenge
+
+Bookmarks, screenshots, and quick notes pile up fast because organizing them manually takes too much effort in the moment. If capturing takes more than a couple of taps, or if filing requires picking folders every time, the inbox turns into a graveyard.
+
+- Make saving links, photos, and notes effortless from anywhere on the device, even without opening the app
+- Organize items automatically into meaningful collections without forcing manual tagging
+- Keep the masonry feed feeling instant on cold launch with reliable offline behavior
+- Pair warm, tactile editorial design with real native iOS capabilities
+
+## The Solution
+
+I built Amber on **Expo**, **Convex**, and the **Vercel AI SDK** with Expo Router and Clerk. When you save something, the app inserts the item immediately and triggers a background Convex action that fetches readable article content with Mozilla Readability (or analyzes your image or note) through the AI SDK, generating a title, summary, tags, and matching **Spaces**.
+
+As soon as processing completes, the item flips to ready and streams into the feed live. Creating a new Space automatically runs a backfill pass over your existing saves so older items find their home too.
+
+## Key Features
+
+- **Capture From Anywhere:** Save links, photos, screenshots, and notes inside the app, from the iOS Share Extension, or hands-free through Siri, Shortcuts, and Spotlight using Expo App Intents.
+- **Automatic AI Organization:** Every saved item receives a clean title, one-line summary, tags, and Space assignment in the background.
+- **Smart Spaces:** Create a themed collection at any time and Amber retroactively pulls in matching items you already saved.
+- **Subject Stickers:** Lift the subject straight out of a saved photo into a transparent die-cut sticker using a local iOS Vision Expo Module.
+- **Offline-First Feed & Full-Text Search:** Persisted locally to MMKV via TanStack Query so the masonry feed paints instantly on cold launch and supports fast search across everything you saved.
+
+## Technical Highlights
+
+Amber combines a reactive **Convex** backend with **Clerk** authentication enforced server-side on every query, mutation, and action. Native capabilities are powered by local Expo Modules for iOS Vision subject cutouts (`subject-lift`) and SwiftUI gradient blur (`progressive-blur`), plus native App Intents with idempotent capture replay so offline Siri and Shortcut captures sync cleanly without duplicates.
+
+The UI is built with `react-native-unistyles` using adaptive stone-and-amber color schemes, FlashList, Reanimated, Skia, and Vision Camera.
