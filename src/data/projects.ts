@@ -22,17 +22,6 @@ export const projects: Project[] = [
     url: "https://expo-services.expo.app",
   },
   {
-    title: "Clarity",
-    slug: "clarity",
-    description: "Speech companion app with live word tracking",
-    longDescription:
-      "An open-source speech practice app for iOS and Android built with Expo and Convex. Read guided passages, run one-minute drills, or speak freestyle with a real-time word-aligning teleprompter, five-skill scoring, streaming AI coaching, and offline-first sync.",
-    image: "/images/clarity.png",
-    tags: ["Expo", "React Native", "Convex"],
-    video: undefined,
-    url: "https://clarityspeech.app",
-  },
-  {
     title: "React Native Motion",
     slug: "rnmotion",
     description: "Beautiful animation library for React Native",
@@ -42,6 +31,17 @@ export const projects: Project[] = [
     tags: ["React Native", "Next.js", "MDX"],
     video: undefined,
     url: "https://rnmotion.dev",
+  },
+  {
+    title: "Clarity",
+    slug: "clarity",
+    description: "Speech companion app with live word tracking",
+    longDescription:
+      "An open-source speech practice app for iOS and Android built with Expo and Convex. Read guided passages, run one-minute drills, or speak freestyle with a real-time word-aligning teleprompter, five-skill scoring, streaming AI coaching, and offline-first sync.",
+    image: "/images/clarity.png",
+    tags: ["Expo", "React Native", "Convex"],
+    video: undefined,
+    url: "https://clarityspeech.app",
   },
   {
     title: "Expo UI Examples",
