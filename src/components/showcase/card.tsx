@@ -3,13 +3,15 @@
 import { ShowcaseItem } from "@/data/showcase";
 import { ArrowUpRightIcon, LinkIcon } from "@/components/ui/svg-icons";
 import { motion } from "motion/react";
-import { useEffect, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 
 interface ShowcaseCardProps {
   item: ShowcaseItem;
   isHovered: boolean;
   isAnyHovered: boolean;
   shouldPlay: boolean;
+  shouldLoad: boolean;
   isTouchDevice: boolean;
   onHoverChange: (hovered: boolean) => void;
 }
@@ -19,29 +21,35 @@ const ShowcaseCard = ({
   isHovered,
   isAnyHovered,
   shouldPlay,
+  shouldLoad,
   isTouchDevice,
   onHoverChange,
 }: ShowcaseCardProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const cardOpacity = isTouchDevice ? 1 : isAnyHovered && !isHovered ? 0.5 : 1;
 
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!video) {
+    if (!video || !shouldLoad) {
       return;
     }
 
     if (shouldPlay) {
-      video.currentTime = 0;
+      if (video.readyState >= 1) {
+        video.currentTime = 0;
+      }
       const playPromise = video.play();
       playPromise?.catch(() => {});
       return;
     }
 
     video.pause();
-    video.currentTime = 0;
-  }, [shouldPlay]);
+    if (video.readyState >= 1) {
+      video.currentTime = 0;
+    }
+  }, [shouldPlay, shouldLoad]);
 
   return (
     <motion.div
@@ -111,15 +119,27 @@ const ShowcaseCard = ({
           style={{ aspectRatio: "1 / 1" }}
         >
           <div className="relative w-full h-full rounded-lg overflow-hidden bg-white">
-            <video
-              ref={videoRef}
-              src={item.video}
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="absolute inset-0 block h-full w-full object-contain"
+            <Image
+              src={item.poster}
+              alt={item.title}
+              fill
+              sizes="320px"
+              className="object-contain"
             />
+            {shouldLoad && (
+              <video
+                ref={videoRef}
+                src={item.video}
+                muted
+                loop
+                playsInline
+                preload="auto"
+                onLoadedData={() => setIsVideoReady(true)}
+                className={`absolute inset-0 block h-full w-full object-contain ${
+                  isVideoReady ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
 
             <motion.div
               className="pointer-events-none absolute inset-0 bg-black/10"

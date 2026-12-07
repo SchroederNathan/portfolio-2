@@ -3,13 +3,28 @@
 import ShowcaseCard from "@/components/showcase/card";
 import { showcaseItems } from "@/data/showcase";
 import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const ShowcaseContainer = () => {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [centeredKey, setCenteredKey] = useState<string | null>(null);
+  const [activatedSlugs, setActivatedSlugs] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isSectionNearViewport, setIsSectionNearViewport] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const { scrollRef, getMaskStyle } = useHorizontalScroll();
+
+  const markActivated = (slug: string | null) => {
+    if (!slug) return;
+    setActivatedSlugs((prev) => {
+      if (prev.has(slug)) return prev;
+      const next = new Set(prev);
+      next.add(slug);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(hover: none) and (pointer: coarse)");
@@ -27,9 +42,24 @@ const ShowcaseContainer = () => {
   }, []);
 
   useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !isTouchDevice) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsSectionNearViewport(entry.isIntersecting);
+      },
+      { rootMargin: "200px 0px" },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [isTouchDevice]);
+
+  useEffect(() => {
     const scrollElement = scrollRef.current;
 
-    if (!scrollElement || !isTouchDevice) {
+    if (!scrollElement || !isTouchDevice || !isSectionNearViewport) {
       return;
     }
 
@@ -59,6 +89,7 @@ const ShowcaseContainer = () => {
         }
 
         setCenteredKey(nextCenteredKey);
+        markActivated(nextCenteredKey);
       });
     };
 
@@ -71,10 +102,10 @@ const ShowcaseContainer = () => {
       scrollElement.removeEventListener("scroll", updateCenteredCard);
       window.removeEventListener("resize", updateCenteredCard);
     };
-  }, [isTouchDevice, scrollRef]);
+  }, [isTouchDevice, isSectionNearViewport, scrollRef]);
 
   return (
-    <section id="SHOWCASE" className="mb-3">
+    <section ref={sectionRef} id="SHOWCASE" className="mb-3">
       <div className="flex items-center justify-between mb-4">
         <p className="text-foreground font-bold text-xl">Showcase</p>
       </div>
@@ -85,21 +116,27 @@ const ShowcaseContainer = () => {
           className="flex gap-12 overflow-x-auto overflow-y-hidden px-4 pt-4 pb-10 sm:px-6 lg:px-8 scrollbar-hide"
           style={getMaskStyle()}
         >
-          {showcaseItems.map((item) => (
-            <ShowcaseCard
-              key={item.slug}
-              item={item}
-              isHovered={hoveredKey === item.slug}
-              isAnyHovered={!isTouchDevice && hoveredKey !== null}
-              shouldPlay={
-                isTouchDevice ? centeredKey === item.slug : hoveredKey === item.slug
-              }
-              isTouchDevice={isTouchDevice}
-              onHoverChange={(hovered) =>
-                setHoveredKey(hovered ? item.slug : null)
-              }
-            />
-          ))}
+          {showcaseItems.map((item) => {
+            const shouldPlay = isTouchDevice
+              ? isSectionNearViewport && centeredKey === item.slug
+              : hoveredKey === item.slug;
+
+            return (
+              <ShowcaseCard
+                key={item.slug}
+                item={item}
+                isHovered={hoveredKey === item.slug}
+                isAnyHovered={!isTouchDevice && hoveredKey !== null}
+                shouldPlay={shouldPlay}
+                shouldLoad={shouldPlay || activatedSlugs.has(item.slug)}
+                isTouchDevice={isTouchDevice}
+                onHoverChange={(hovered) => {
+                  setHoveredKey(hovered ? item.slug : null);
+                  if (hovered) markActivated(item.slug);
+                }}
+              />
+            );
+          })}
         </div>
       </div>
     </section>
