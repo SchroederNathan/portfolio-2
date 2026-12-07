@@ -5,7 +5,7 @@ import { playgroundItems } from "@/data/playground";
 import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
 
 const PlaygroundContainer = () => {
-  const { scrollRef, getMaskStyle } = useHorizontalScroll();
+  const { scrollRef } = useHorizontalScroll();
 
   return (
     <section id="PLAYGROUND" className="mb-3">
@@ -18,7 +18,6 @@ const PlaygroundContainer = () => {
         <div
           ref={scrollRef}
           className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
-          style={getMaskStyle()}
         >
           {playgroundItems.map((item) => (
             <PlaygroundCard key={item.slug} item={item} />

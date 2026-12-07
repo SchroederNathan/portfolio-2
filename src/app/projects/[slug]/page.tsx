@@ -174,7 +174,7 @@ export default async function ProjectDetailPage({
             {project.tags.map((tag, index) => (
               <span
                 key={index}
-                className="px-2 py-1 text-xs text-muted rounded-lg bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.1)] drop-shadow-lg"
+                className="px-2 py-1 text-xs text-muted rounded-lg bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.1),0_10px_8px_rgba(0,0,0,0.04),0_4px_3px_rgba(0,0,0,0.1)]"
               >
                 {tag}
               </span>
@@ -191,7 +191,7 @@ export default async function ProjectDetailPage({
 
         {/* Hero image */}
         <Reveal delay={0.3} blurStrength={0}>
-          <div className="relative w-full rounded-lg bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.05)] drop-shadow-lg p-px mb-12 overflow-hidden aspect-video">
+          <div className="relative w-full rounded-lg bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.05),0_10px_8px_rgba(0,0,0,0.04),0_4px_3px_rgba(0,0,0,0.1)] p-px mb-12 overflow-hidden aspect-video">
             <div className="relative w-full h-full rounded-lg overflow-hidden">
               <Image
                 src={project.image}

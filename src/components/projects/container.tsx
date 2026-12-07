@@ -7,7 +7,7 @@ import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
 import Link from "next/link";
 
 const ProjectsContainer = () => {
-  const { scrollRef, getMaskStyle } = useHorizontalScroll();
+  const { scrollRef } = useHorizontalScroll();
 
   return (
     <section id="PROJECTS" className="mb-3">
@@ -27,7 +27,6 @@ const ProjectsContainer = () => {
         <div
           ref={scrollRef}
           className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
-          style={getMaskStyle()}
         >
           {projects.map((project) => (
             <ProjectCard key={project.title} project={project} />

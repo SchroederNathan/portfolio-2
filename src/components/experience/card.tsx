@@ -30,7 +30,7 @@ const ExperienceCard = ({ experience }: ExperienceCardProps) => {
   const content = (
     <div className="group flex flex-row flex-basis relative pb-1 md:grid-cols-8 md:gap-8 lg:gap-4">
       {/* Hover background effect */}
-      <div className="pointer-events-none absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md lg:-inset-x-6 lg:block bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.1)] drop-shadow-lg scale-[0.98] opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-[transform,opacity] duration-200 ease-out" />
+      <div className="pointer-events-none absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md lg:-inset-x-6 lg:block bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.1),0_10px_8px_rgba(0,0,0,0.04),0_4px_3px_rgba(0,0,0,0.1)] scale-[0.98] opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-[transform,opacity] duration-200 ease-out" />
 
       {/* Date header - hidden on small screens */}
       <header className="basis-1/4 max-md:hidden text-muted z-10">

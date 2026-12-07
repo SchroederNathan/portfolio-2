@@ -1,50 +1,70 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+
+const FADE_DISTANCE = 150;
+const MAX_FADE_PX = 80;
 
 export function useHorizontalScroll() {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [leftFade, setLeftFade] = useState(0);
-  const [rightFade, setRightFade] = useState(0);
-
-  const checkScroll = useCallback(() => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      const maxScroll = scrollWidth - clientWidth;
-      const fadeDistance = 150;
-
-      setLeftFade(Math.min(scrollLeft / fadeDistance, 1));
-      setRightFade(maxScroll > 0 ? Math.min((maxScroll - scrollLeft) / fadeDistance, 1) : 0);
-    }
-  }, []);
 
   useEffect(() => {
-    checkScroll();
     const scrollEl = scrollRef.current;
-    if (scrollEl) {
-      scrollEl.addEventListener("scroll", checkScroll);
-      window.addEventListener("resize", checkScroll);
-      return () => {
-        scrollEl.removeEventListener("scroll", checkScroll);
-        window.removeEventListener("resize", checkScroll);
-      };
-    }
-  }, [checkScroll]);
+    if (!scrollEl) return;
 
-  const getMaskStyle = () => {
-    if (leftFade === 0 && rightFade === 0) return {};
+    let frameId = 0;
+    let lastLeftSize = -1;
+    let lastRightSize = -1;
 
-    const maxFade = 80;
-    const leftSize = Math.round(leftFade * maxFade);
-    const rightSize = Math.round(rightFade * maxFade);
+    const applyMask = () => {
+      frameId = 0;
+      const { scrollLeft, scrollWidth, clientWidth } = scrollEl;
+      const maxScroll = scrollWidth - clientWidth;
 
-    const gradient = `linear-gradient(to right, transparent, black ${leftSize}px, black calc(100% - ${rightSize}px), transparent)`;
+      const leftFade = Math.min(scrollLeft / FADE_DISTANCE, 1);
+      const rightFade =
+        maxScroll > 0
+          ? Math.min((maxScroll - scrollLeft) / FADE_DISTANCE, 1)
+          : 0;
 
-    return {
-      maskImage: gradient,
-      WebkitMaskImage: gradient,
+      const leftSize = Math.round(leftFade * MAX_FADE_PX);
+      const rightSize = Math.round(rightFade * MAX_FADE_PX);
+
+      if (leftSize === lastLeftSize && rightSize === lastRightSize) {
+        return;
+      }
+
+      lastLeftSize = leftSize;
+      lastRightSize = rightSize;
+
+      if (leftSize === 0 && rightSize === 0) {
+        scrollEl.style.maskImage = "";
+        scrollEl.style.webkitMaskImage = "";
+        return;
+      }
+
+      const gradient = `linear-gradient(to right, transparent, black ${leftSize}px, black calc(100% - ${rightSize}px), transparent)`;
+      scrollEl.style.maskImage = gradient;
+      scrollEl.style.webkitMaskImage = gradient;
     };
-  };
 
-  return { scrollRef, getMaskStyle };
+    const scheduleUpdate = () => {
+      if (frameId !== 0) return;
+      frameId = requestAnimationFrame(applyMask);
+    };
+
+    applyMask();
+    scrollEl.addEventListener("scroll", scheduleUpdate, { passive: true });
+
+    const ro = new ResizeObserver(scheduleUpdate);
+    ro.observe(scrollEl);
+
+    return () => {
+      if (frameId !== 0) cancelAnimationFrame(frameId);
+      scrollEl.removeEventListener("scroll", scheduleUpdate);
+      ro.disconnect();
+    };
+  }, []);
+
+  return { scrollRef };
 }

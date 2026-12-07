@@ -14,7 +14,7 @@ const ShowcaseContainer = () => {
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [isSectionNearViewport, setIsSectionNearViewport] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-  const { scrollRef, getMaskStyle } = useHorizontalScroll();
+  const { scrollRef } = useHorizontalScroll();
 
   const markActivated = (slug: string | null) => {
     if (!slug) return;
@@ -114,7 +114,6 @@ const ShowcaseContainer = () => {
         <div
           ref={scrollRef}
           className="flex gap-12 overflow-x-auto overflow-y-hidden px-4 pt-4 pb-10 sm:px-6 lg:px-8 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
-          style={getMaskStyle()}
         >
           {showcaseItems.map((item) => {
             const shouldPlay = isTouchDevice

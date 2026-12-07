@@ -34,15 +34,24 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
   const [error, setError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [progressWidth, setProgressWidth] = useState("0%");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const progressContainerRef = useRef<HTMLDivElement | null>(null);
   const isScrubbingRef = useRef(false);
   const wasPlayingBeforeScrubRef = useRef(false);
+  const lastDisplayedSecRef = useRef(-1);
+
+  const setBarProgress = (ratio: number) => {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${clamped})`;
+    }
+  };
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchTrack = async () => {
       try {
         setIsLoading(true);
@@ -59,7 +68,7 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
           throw new Error("Track ID or search query required");
         }
 
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: controller.signal });
 
         if (!response.ok) {
           const data = await response.json();
@@ -69,54 +78,27 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
         const data = await response.json();
         setTrackData(data);
       } catch (err) {
+        if (controller.signal.aborted) return;
         setError(err instanceof Error ? err.message : "Failed to load track");
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchTrack();
+    return () => controller.abort();
   }, [trackId, search, spotifyTopTrack]);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // Reset progress when track changes
+    lastDisplayedSecRef.current = 0;
     setCurrentTime(0);
     setDuration(0);
-    setProgressWidth("0%");
-
-    const updateProgress = () => {
-      const audio = audioRef.current;
-      const progressBar = progressBarRef.current;
-
-      if (!audio || !progressBar) return;
-
-      // Don't update if scrubbing (user is controlling it)
-      if (isScrubbingRef.current) {
-        animationFrameRef.current = requestAnimationFrame(updateProgress);
-        return;
-      }
-
-      if (!audio.paused && !audio.ended) {
-        const current = audio.currentTime;
-        const dur = audio.duration;
-
-        // Update state for time display (throttled)
-        setCurrentTime(current);
-
-        // Directly update progress bar width for smooth 60fps animation
-        if (dur > 0 && !isNaN(dur) && isFinite(dur)) {
-          const percentage = (current / dur) * 100;
-          const widthStr = `${percentage}%`;
-          progressBar.style.width = widthStr;
-          setProgressWidth(widthStr);
-        }
-
-        animationFrameRef.current = requestAnimationFrame(updateProgress);
-      }
-    };
+    setBarProgress(0);
 
     const stopAnimation = () => {
       if (animationFrameRef.current !== null) {
@@ -125,34 +107,52 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
       }
     };
 
+    const updateProgress = () => {
+      const el = audioRef.current;
+      if (!el) return;
+
+      if (isScrubbingRef.current) {
+        animationFrameRef.current = requestAnimationFrame(updateProgress);
+        return;
+      }
+
+      if (!el.paused && !el.ended) {
+        const current = el.currentTime;
+        const dur = el.duration;
+
+        const wholeSec = Math.floor(current);
+        if (wholeSec !== lastDisplayedSecRef.current) {
+          lastDisplayedSecRef.current = wholeSec;
+          setCurrentTime(wholeSec);
+        }
+
+        if (dur > 0 && !isNaN(dur) && isFinite(dur)) {
+          setBarProgress(current / dur);
+        }
+
+        animationFrameRef.current = requestAnimationFrame(updateProgress);
+      }
+    };
+
     const handleEnded = () => {
       setIsPlaying(false);
+      lastDisplayedSecRef.current = 0;
       setCurrentTime(0);
-      setProgressWidth("0%");
-      if (progressBarRef.current) {
-        progressBarRef.current.style.width = "0%";
-      }
+      setBarProgress(0);
       stopAnimation();
     };
 
     const handlePlay = () => {
       setIsPlaying(true);
+      stopAnimation();
       updateProgress();
     };
 
     const handlePause = () => {
       setIsPlaying(false);
       stopAnimation();
-      // Sync progress bar to current position when paused (unless scrubbing)
-      if (
-        progressBarRef.current &&
-        !isScrubbingRef.current &&
-        audio.duration > 0
-      ) {
-        const percentage = (audio.currentTime / audio.duration) * 100;
-        const widthStr = `${percentage}%`;
-        progressBarRef.current.style.width = widthStr;
-        setProgressWidth(widthStr);
+      if (!isScrubbingRef.current && audio.duration > 0) {
+        setBarProgress(audio.currentTime / audio.duration);
       }
     };
 
@@ -161,36 +161,11 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
       stopAnimation();
     };
 
-    const handleLoadedMetadata = () => {
-      const dur = audio.duration;
-      setDuration(dur);
-      // Only reset progress bar if at start and not scrubbing
-      if (
-        progressBarRef.current &&
-        audio.currentTime === 0 &&
-        !isScrubbingRef.current
-      ) {
-        setProgressWidth("0%");
-        progressBarRef.current.style.width = "0%";
-      }
-    };
-
-    const handleCanPlay = () => {
-      // Fallback to ensure duration is set
-      if (
-        audio.duration &&
-        !isNaN(audio.duration) &&
-        isFinite(audio.duration)
-      ) {
+    const syncDuration = () => {
+      if (audio.duration && !isNaN(audio.duration) && isFinite(audio.duration)) {
         setDuration(audio.duration);
-        // Only reset if at start and not scrubbing
-        if (
-          progressBarRef.current &&
-          audio.currentTime === 0 &&
-          !isScrubbingRef.current
-        ) {
-          setProgressWidth("0%");
-          progressBarRef.current.style.width = "0%";
+        if (audio.currentTime === 0 && !isScrubbingRef.current) {
+          setBarProgress(0);
         }
       }
     };
@@ -199,19 +174,11 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
     audio.addEventListener("play", handlePlay);
     audio.addEventListener("pause", handlePause);
     audio.addEventListener("error", handleError);
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-    audio.addEventListener("canplay", handleCanPlay);
+    audio.addEventListener("loadedmetadata", syncDuration);
+    audio.addEventListener("canplay", syncDuration);
 
-    // Load metadata when audio element is ready
     if (audio.readyState >= 1) {
-      // Metadata already loaded
-      if (
-        audio.duration &&
-        !isNaN(audio.duration) &&
-        isFinite(audio.duration)
-      ) {
-        setDuration(audio.duration);
-      }
+      syncDuration();
     }
 
     return () => {
@@ -220,67 +187,45 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handlePause);
       audio.removeEventListener("error", handleError);
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      audio.removeEventListener("canplay", handleCanPlay);
+      audio.removeEventListener("loadedmetadata", syncDuration);
+      audio.removeEventListener("canplay", syncDuration);
     };
   }, [trackData]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const scrubToClientX = (clientX: number) => {
     const audio = audioRef.current;
     const container = progressContainerRef.current;
-
     if (!audio || !container || !trackData?.preview_url || duration === 0)
       return;
 
+    const { left, width } = container.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - left) / width));
+    const newTime = ratio * duration;
+
+    audio.currentTime = newTime;
+    setBarProgress(ratio);
+
+    const wholeSec = Math.floor(newTime);
+    if (wholeSec !== lastDisplayedSecRef.current) {
+      lastDisplayedSecRef.current = wholeSec;
+      setCurrentTime(wholeSec);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.buttons > 0 || isScrubbingRef.current) {
-      const { left, width } = container.getBoundingClientRect();
-      const clickX = e.clientX - left;
-      const percentage = Math.max(0, Math.min(100, (clickX / width) * 100));
-      const newTime = (percentage / 100) * duration;
-      const widthStr = `${percentage}%`;
-
-      // Update audio position
-      audio.currentTime = newTime;
-
-      // Update visual progress
-      setCurrentTime(newTime);
-      setProgressWidth(widthStr);
-      if (progressBarRef.current) {
-        progressBarRef.current.style.width = widthStr;
-      }
+      scrubToClientX(e.clientX);
     }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const audio = audioRef.current;
-    const container = progressContainerRef.current;
-    if (!audio || !container || !trackData?.preview_url || duration === 0)
-      return;
+    if (!audio || !trackData?.preview_url || duration === 0) return;
 
-    // Set scrubbing flag FIRST before any other operations
     isScrubbingRef.current = true;
-
-    // Calculate and set progress bar position immediately
-    const { left, width } = container.getBoundingClientRect();
-    const clickX = e.clientX - left;
-    const percentage = Math.max(0, Math.min(100, (clickX / width) * 100));
-    const newTime = (percentage / 100) * duration;
-    const widthStr = `${percentage}%`;
-
-    // Update visual progress FIRST (using state so React doesn't reset it)
-    setCurrentTime(newTime);
-    setProgressWidth(widthStr);
-    if (progressBarRef.current) {
-      progressBarRef.current.style.width = widthStr;
-    }
-
-    // Save playing state before scrubbing
+    scrubToClientX(e.clientX);
     wasPlayingBeforeScrubRef.current = !audio.paused;
 
-    // Update audio position
-    audio.currentTime = newTime;
-
-    // Pause playback while scrubbing (this might trigger handlePause, but isScrubbingRef is already true)
     if (wasPlayingBeforeScrubRef.current) {
       audio.pause();
     }
@@ -290,20 +235,14 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
 
   const handlePointerUp = () => {
     const audio = audioRef.current;
-    const progressBar = progressBarRef.current;
     if (!audio) return;
 
-    // Sync progress bar to current audio position before resuming
-    if (progressBar && duration > 0) {
-      const percentage = (audio.currentTime / duration) * 100;
-      const widthStr = `${percentage}%`;
-      setProgressWidth(widthStr);
-      progressBar.style.width = widthStr;
+    if (duration > 0) {
+      setBarProgress(audio.currentTime / duration);
     }
 
     isScrubbingRef.current = false;
 
-    // Resume playback if it was playing before scrubbing
     if (wasPlayingBeforeScrubRef.current) {
       audio.play().catch((err) => {
         console.error("Playback error:", err);
@@ -331,12 +270,21 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
 
   if (isLoading) {
     return (
-      <div className="mb-8">
-        <div className="flex flex-row items-center gap-4">
-          <div className="w-16 h-16 rounded-md bg-muted/20 animate-pulse" />
-          <div className="flex-1">
-            <div className="h-5 w-32 bg-muted/20 rounded animate-pulse mb-2" />
-            <div className="h-4 w-24 bg-muted/20 rounded animate-pulse" />
+      <div className="mb-8" id="music-card">
+        {spotifyTopTrack && (
+          <div className="flex items-center gap-2 mb-6 text-muted">
+            <SpotifyIcon size={20} />
+            <span className="text-sm leading-0">top played track this month</span>
+          </div>
+        )}
+        <div className="flex flex-row items-center gap-4 pb-1">
+          <div className="w-24 h-24 rounded-md bg-muted/20 animate-pulse shrink-0" />
+          <div className="flex-1 flex flex-col gap-4">
+            <div>
+              <div className="h-5 w-40 bg-muted/20 rounded animate-pulse mb-2" />
+              <div className="h-4 w-28 bg-muted/20 rounded animate-pulse" />
+            </div>
+            <div className="h-8 w-full bg-muted/10 rounded-full animate-pulse" />
           </div>
         </div>
       </div>
@@ -360,7 +308,7 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
         </div>
       )}
       <div className="flex flex-row items-center gap-4 relative pb-1">
-        {/* Album Art with Play Button Overlay */}
+        {/* Album Art */}
         <div className="relative">
           <div className="w-24 h-24 rounded-md overflow-hidden">
             <Image
@@ -406,8 +354,8 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
                   <div className="w-full h-[2px] group-hover/progress:h-[4px] transition-[height] duration-200 ease-out bg-muted/20 rounded-full overflow-hidden">
                     <div
                       ref={progressBarRef}
-                      className="h-full bg-foreground"
-                      style={{ width: progressWidth, willChange: "width" }}
+                      className="h-full w-full origin-left bg-foreground"
+                      style={{ transform: "scaleX(0)" }}
                     />
                   </div>
                 </div>
