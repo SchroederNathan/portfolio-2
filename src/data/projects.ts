@@ -22,18 +22,6 @@ export const projects: Project[] = [
     url: "https://rnmotion.dev",
   },
   {
-    title: "Movati",
-    slug: "movati",
-    description: "Class booking and account management app",
-    longDescription:
-      "A comprehensive fitness app for Movati Athletic members to book classes, manage their accounts, and track their fitness journey. Built with React Native and Expo for cross-platform support, with a Laravel backend for robust API functionality.",
-    image: "/images/movati.jpg",
-    tags: ["React Native", "Expo", "Laravel"],
-    video: undefined,
-    url: "https://movatiathletic.com",
-  },
-
-  {
     title: "FocusGrid",
     slug: "focusgrid",
     description: "Productivity app for focused work",
