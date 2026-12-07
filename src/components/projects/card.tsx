@@ -1,8 +1,5 @@
-"use client";
-
 import { Project } from "@/data/projects";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRightIcon, LinkIcon } from "../ui/svg-icons";
 
 interface ProjectCardProps {
@@ -11,12 +8,11 @@ interface ProjectCardProps {
 }
 
 const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      data-card=""
-      className="group relative flex flex-col w-[320px] shrink-0 transition-opacity duration-200 ease-out"
-    >
+  const cardClassName =
+    "group relative flex flex-col w-[320px] shrink-0 transition-opacity duration-200 ease-out";
+
+  const content = (
+    <>
       {/* Card background with hover effect - extends beyond content like experience card */}
       <div className="pointer-events-none absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-xl lg:-inset-x-6 lg:block bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.1),0_10px_8px_rgba(0,0,0,0.04),0_4px_3px_rgba(0,0,0,0.1)] scale-[0.98] opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-[transform,opacity] duration-200 ease-out" />
 
@@ -26,9 +22,11 @@ const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
         <div className="mb-4">
           <p className="text-lg text-foreground flex items-center mb-2">
             {project.title}
-            <span className="-mb-4 ms-2 text-muted group-hover:text-foreground group-hover:translate-x-1 group-hover:-translate-y-1 transition-[transform,color] duration-200 ease-out">
-              <ArrowUpRightIcon size={14} />
-            </span>
+            {project.url && (
+              <span className="-mb-4 ms-2 text-muted group-hover:text-foreground group-hover:translate-x-1 group-hover:-translate-y-1 transition-[transform,color] duration-200 ease-out">
+                <ArrowUpRightIcon size={14} />
+              </span>
+            )}
           </p>
           <p className="text-muted text-sm mb-3">{project.description}</p>
 
@@ -79,17 +77,9 @@ const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
           </div>
         </div>
 
-        {/* URL bar - external link with stopPropagation */}
+        {/* URL bar */}
         {project.url && (
-          <div
-            role="link"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              window.open(project.url, "_blank", "noopener,noreferrer");
-            }}
-            className="flex items-center justify-between gap-2 pt-3 cursor-pointer opacity-0 blur-[4px] -translate-y-2 group-hover:opacity-100 group-hover:blur-[0px] group-hover:translate-y-0 transition-[opacity,transform,filter] duration-200 ease-out"
-          >
+          <div className="flex items-center justify-between gap-2 pt-3 opacity-0 blur-[4px] -translate-y-2 group-hover:opacity-100 group-hover:blur-[0px] group-hover:translate-y-0 transition-[opacity,transform,filter] duration-200 ease-out">
             <span className="text-xs text-muted truncate flex-1">
               {project.url}
             </span>
@@ -97,7 +87,27 @@ const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
           </div>
         )}
       </div>
-    </Link>
+    </>
+  );
+
+  if (project.url) {
+    return (
+      <a
+        href={project.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-card=""
+        className={cardClassName}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <div data-card="" className={cardClassName}>
+      {content}
+    </div>
   );
 };
 

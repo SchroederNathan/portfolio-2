@@ -2,7 +2,7 @@
 
 Personal site for Nathan Schroeder — [nathanschroeder.dev](https://nathanschroeder.dev).
 
-Next.js 16 (App Router) + React 19 + Tailwind v4, with a Spotify-driven music card, MDX project pages, and a WebGL light-rays background.
+Next.js 16 (App Router) + React 19 + Tailwind v4, with a Spotify-driven music card and a WebGL light-rays background.
 
 ## Stack
 
@@ -11,7 +11,6 @@ Next.js 16 (App Router) + React 19 + Tailwind v4, with a Spotify-driven music ca
 - **Tailwind v4** via `@tailwindcss/postcss`, theme tokens declared in `globals.css` with `@theme inline`
 - **motion** for reveal/transition animations
 - **next-themes** for dark/light mode
-- **next-mdx-remote** for project detail pages
 - **ogl** for the WebGL light-rays background shader
 - **bun** as the package manager
 
@@ -39,7 +38,6 @@ Then open [http://localhost:3000](http://localhost:3000).
 src/
   app/                  Routes, layout, global CSS, sitemap, robots, OG, API routes
   components/           UI components, grouped by section (projects/, showcase/, etc.)
-  content/projects/     MDX bodies for project detail pages (slug must match data/projects.ts)
   data/                 Source of truth for projects, showcase items, playground items
   hooks/                Shared client hooks
   lib/                  Small utilities (cn, etc.)
@@ -52,7 +50,7 @@ Path alias: `@/*` → `./src/*`.
 
 ## Content
 
-- **Projects** — add an entry to `src/data/projects.ts` and a matching `src/content/projects/{slug}.mdx`. The detail route, sitemap, and listing pick it up automatically.
+- **Projects** — add an entry to `src/data/projects.ts`. The homepage scroller and `/projects` listing pick it up automatically.
 - **Showcase** — add an entry to `src/data/showcase.ts` and drop the video in `public/videos/`.
 - **Playground** — add an entry to `src/data/playground.ts` **and** register the React component in the `experimentComponents` map inside `src/components/playground/playground-page-content.tsx`.
 

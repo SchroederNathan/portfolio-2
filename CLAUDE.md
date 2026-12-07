@@ -20,7 +20,7 @@ Next.js App Router portfolio site (`nathanschroeder.dev`). Single root layout, m
 ### Routing surface (`src/app/`)
 
 - `/` — `page.tsx` composes `HeroSection`, `ProjectsContainer`, `ShowcaseContainer`, `ExperienceContainer`, `MusicCard`, each wrapped in `Reveal` with staggered delays.
-- `/projects` and `/projects/[slug]` — project list + detail. Detail pages call `generateStaticParams()` from `src/data/projects.ts` and read MDX bodies from `src/content/projects/{slug}.mdx` via `fs.readFileSync` at build time, rendered with `next-mdx-remote/rsc` and a custom `mdxComponents` map.
+- `/projects` — full project list. Cards on both `/` and `/projects` link directly to each project's external URL.
 - `/playground/[slug]` — interactive experiments. Slugs come from `src/data/playground.ts`; each slug maps to a React component in `experimentComponents` inside `playground-page-content.tsx`. Adding a new experiment requires both a data entry **and** a component import in that map.
 - `/og` — OG image route.
 - `sitemap.ts` and `robots.ts` — generated from the data files.
@@ -28,9 +28,7 @@ Next.js App Router portfolio site (`nathanschroeder.dev`). Single root layout, m
 
 ### Content/data model
 
-`src/data/*.ts` are the source of truth for what shows up on the site (`projects.ts`, `showcase.ts`, `playground.ts`). They are plain TS arrays of typed items; `sitemap.ts` and the dynamic route pages both import from them, so adding/removing items here automatically updates routing, sitemap, and listings.
-
-Project long-form copy lives in `src/content/projects/{slug}.mdx` — the slug must match the entry in `projects.ts` or the detail page 404s.
+`src/data/*.ts` are the source of truth for what shows up on the site (`projects.ts`, `showcase.ts`, `playground.ts`). They are plain TS arrays of typed items; adding/removing items here automatically updates listings and routing.
 
 ### Sections (`src/components/{projects,showcase,playground,experience}/`)
 
