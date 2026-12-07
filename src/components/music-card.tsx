@@ -1,6 +1,5 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PauseIcon, PlayIcon, SpotifyIcon } from "./ui/svg-icons";
@@ -42,9 +41,6 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
   const progressContainerRef = useRef<HTMLDivElement | null>(null);
   const isScrubbingRef = useRef(false);
   const wasPlayingBeforeScrubRef = useRef(false);
-  const scale = useMotionValue(1);
-  const progressHeight = useTransform(scale, [1, 1.2], [2, 4]);
-  const progressScale = useTransform(scale, [1, 1.2], [1, 1]);
 
   useEffect(() => {
     const fetchTrack = async () => {
@@ -385,35 +381,21 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
             <p className="text-muted truncate">{trackData.artist}</p>
           </div>
           <div className="flex flex-row items-center gap-3">
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            <button
+              type="button"
               onClick={togglePlayback}
-              className="bg-foreground rounded-full p-2 w-8 h-8 flex items-center justify-center shrink-0 cursor-pointer"
+              className="bg-foreground rounded-full p-2 w-8 h-8 flex items-center justify-center shrink-0 cursor-pointer hover:scale-105 active:scale-[0.96] transition-transform duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
               aria-label={isPlaying ? "Pause" : "Play"}
             >
-              {" "}
               {isPlaying ? (
                 <PauseIcon size={24} className="text-background" />
               ) : (
                 <PlayIcon size={24} className="text-background" />
               )}
-            </motion.button>
+            </button>
             {/* Progress Bar */}
             {trackData.preview_url && (
-              <motion.div
-                className="flex-1 flex flex-col gap-1 -mb-2"
-                onHoverStart={() =>
-                  animate(scale, 1.2, { duration: 0.2, ease: "easeOut" })
-                }
-                onHoverEnd={() =>
-                  animate(scale, 1, { duration: 0.2, ease: "easeOut" })
-                }
-                style={{
-                  scale: progressScale,
-                }}
-              >
+              <div className="group/progress flex-1 flex flex-col gap-1 -mb-2">
                 <div
                   ref={progressContainerRef}
                   className="relative w-full cursor-pointer touch-none select-none py-2 -my-2"
@@ -421,24 +403,19 @@ const MusicCard = ({ trackId, search, spotifyTopTrack }: MusicCardProps) => {
                   onPointerDown={handlePointerDown}
                   onPointerUp={handlePointerUp}
                 >
-                  <motion.div
-                    className="w-full bg-muted/20 rounded-full overflow-hidden"
-                    style={{
-                      height: progressHeight,
-                    }}
-                  >
+                  <div className="w-full h-[2px] group-hover/progress:h-[4px] transition-[height] duration-200 ease-out bg-muted/20 rounded-full overflow-hidden">
                     <div
                       ref={progressBarRef}
                       className="h-full bg-foreground"
                       style={{ width: progressWidth, willChange: "width" }}
                     />
-                  </motion.div>
+                  </div>
                 </div>
                 <div className="flex flex-row items-center justify-between text-xs text-muted">
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
         </div>

@@ -1,14 +1,12 @@
 "use client";
 
 import ProjectCard from "@/components/projects/card";
-import { projects } from "@/data/projects";
 import { ArrowUpRightIcon } from "@/components/ui/svg-icons";
+import { projects } from "@/data/projects";
 import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
 import Link from "next/link";
-import { useState } from "react";
 
 const ProjectsContainer = () => {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const { scrollRef, getMaskStyle } = useHorizontalScroll();
 
   return (
@@ -28,19 +26,11 @@ const ProjectsContainer = () => {
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8">
         <div
           ref={scrollRef}
-          className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide"
+          className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
           style={getMaskStyle()}
         >
           {projects.map((project) => (
-            <ProjectCard
-              key={project.title}
-              project={project}
-              isHovered={hoveredKey === project.title}
-              isAnyHovered={hoveredKey !== null}
-              onHoverChange={(hovered) =>
-                setHoveredKey(hovered ? project.title : null)
-              }
-            />
+            <ProjectCard key={project.title} project={project} />
           ))}
         </div>
       </div>

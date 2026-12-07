@@ -113,7 +113,7 @@ const ShowcaseContainer = () => {
       <div className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-8">
         <div
           ref={scrollRef}
-          className="flex gap-12 overflow-x-auto overflow-y-hidden px-4 pt-4 pb-10 sm:px-6 lg:px-8 scrollbar-hide"
+          className="flex gap-12 overflow-x-auto overflow-y-hidden px-4 pt-4 pb-10 sm:px-6 lg:px-8 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
           style={getMaskStyle()}
         >
           {showcaseItems.map((item) => {
@@ -125,8 +125,6 @@ const ShowcaseContainer = () => {
               <ShowcaseCard
                 key={item.slug}
                 item={item}
-                isHovered={hoveredKey === item.slug}
-                isAnyHovered={!isTouchDevice && hoveredKey !== null}
                 shouldPlay={shouldPlay}
                 shouldLoad={shouldPlay || activatedSlugs.has(item.slug)}
                 isTouchDevice={isTouchDevice}

@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import React from "react";
 
@@ -23,29 +20,24 @@ export const Reveal = ({
   duration = 0.8,
   delay = 0,
 }: RevealProps) => {
+  const style = {
+    "--reveal-y": `${yOffset}px`,
+    "--reveal-rotate": `${rotation}deg`,
+    "--reveal-duration": `${duration}s`,
+    "--reveal-delay": `${delay}s`,
+    ...(blurStrength > 0 ? { "--reveal-blur": `${blurStrength}px` } : {}),
+  } as React.CSSProperties;
+
   return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        filter: `blur(${blurStrength}px)`,
-        rotate: rotation,
-        y: yOffset,
-      }}
-      animate={{
-        opacity: 1,
-        filter: "blur(0px)",
-        rotate: 0,
-        y: 0,
-      }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.25, 0.1, 0.25, 1], // Cubic bezier for smooth ease-out
-      }}
-      className={cn(className)}
+    <div
+      className={cn(
+        blurStrength > 0 ? "reveal" : "reveal-composited",
+        className,
+      )}
+      style={style}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 

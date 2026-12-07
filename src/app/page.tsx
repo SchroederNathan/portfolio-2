@@ -10,16 +10,16 @@ export default function Home() {
     <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl sm:py-32 py-16 lg:pb-40">
         <HeroSection />
-        <Reveal delay={0.35}>
+        <Reveal delay={0.35} blurStrength={0}>
           <ProjectsContainer />
         </Reveal>
-        <Reveal delay={0.375}>
+        <Reveal delay={0.375} blurStrength={0}>
           <ShowcaseContainer />
         </Reveal>
-        <Reveal delay={0.4}>
+        <Reveal delay={0.4} blurStrength={0}>
           <ExperienceContainer />
         </Reveal>
-        <Reveal delay={0.45}>
+        <Reveal delay={0.45} blurStrength={0}>
           <MusicCard spotifyTopTrack />
         </Reveal>
       </div>

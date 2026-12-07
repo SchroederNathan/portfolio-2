@@ -190,7 +190,7 @@ export default async function ProjectDetailPage({
         )}
 
         {/* Hero image */}
-        <Reveal delay={0.3}>
+        <Reveal delay={0.3} blurStrength={0}>
           <div className="relative w-full rounded-lg bg-foreground/5 shadow-[inset_0_1px_0.25px_0.25px_rgba(255,255,255,0.05)] drop-shadow-lg p-px mb-12 overflow-hidden aspect-video">
             <div className="relative w-full h-full rounded-lg overflow-hidden">
               <Image
@@ -206,7 +206,7 @@ export default async function ProjectDetailPage({
         </Reveal>
 
         {/* MDX content */}
-        <Reveal delay={0.35}>
+        <Reveal delay={0.35} blurStrength={0}>
           <div className="mdx-content">
             <MDXRemote source={mdxSource} components={mdxComponents} />
           </div>

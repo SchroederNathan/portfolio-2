@@ -3,10 +3,8 @@
 import PlaygroundCard from "@/components/playground/card";
 import { playgroundItems } from "@/data/playground";
 import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
-import { useState } from "react";
 
 const PlaygroundContainer = () => {
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const { scrollRef, getMaskStyle } = useHorizontalScroll();
 
   return (
@@ -19,19 +17,11 @@ const PlaygroundContainer = () => {
       <div className="relative -mx-4 sm:-mx-6 lg:-mx-8">
         <div
           ref={scrollRef}
-          className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide"
+          className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
           style={getMaskStyle()}
         >
           {playgroundItems.map((item) => (
-            <PlaygroundCard
-              key={item.slug}
-              item={item}
-              isHovered={hoveredKey === item.slug}
-              isAnyHovered={hoveredKey !== null}
-              onHoverChange={(hovered) =>
-                setHoveredKey(hovered ? item.slug : null)
-              }
-            />
+            <PlaygroundCard key={item.slug} item={item} />
           ))}
         </div>
       </div>
