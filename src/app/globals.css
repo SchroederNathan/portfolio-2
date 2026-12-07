@@ -24,8 +24,18 @@
   --primary: #F97316;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --muted: #999999;
+    --primary: #F97316;
+  }
+}
+
 @layer base {
   html {
+    background: var(--background);
     transition: background-color 150ms ease-out;
   }
 

@@ -56,6 +56,7 @@ uniform float pulsating;
 uniform float saturation;
 uniform float noiseAmount;
 uniform float distortion;
+uniform float uFade;
 
 float noise(vec2 st) {
   return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
@@ -109,6 +110,7 @@ void main() {
   }
 
   fragColor.rgb *= raysColor;
+  fragColor.a *= uFade;
   gl_FragColor = fragColor;
 }`;
 
@@ -217,7 +219,11 @@ interface UniformLocations {
   saturation: WebGLUniformLocation | null;
   noiseAmount: WebGLUniformLocation | null;
   distortion: WebGLUniformLocation | null;
+  uFade: WebGLUniformLocation | null;
 }
+
+const FADE_IN_DURATION_SEC = 0.9;
+const REDUCED_FADE_DURATION_SEC = 0.35;
 
 const LightRays: React.FC<LightRaysProps> = ({
   raysOrigin = "top-center",
@@ -333,9 +339,6 @@ const LightRays: React.FC<LightRaysProps> = ({
     let initTimer: number | null = null;
     let idleId: number | null = null;
     let rafId: number | null = null;
-    let fadeRaf1: number | null = null;
-    let fadeRaf2: number | null = null;
-    let resizeRaf: number | null = null;
     let cleanupGl: (() => void) | null = null;
 
     const startWebGL = () => {
@@ -345,10 +348,6 @@ const LightRays: React.FC<LightRaysProps> = ({
       canvas.style.width = "100%";
       canvas.style.height = "100%";
       canvas.style.display = "block";
-      canvas.style.opacity = fadeIn ? "0" : "1";
-      canvas.style.transition = fadeIn
-        ? "opacity 900ms cubic-bezier(0.22, 1, 0.36, 1)"
-        : "none";
 
       const contextAttrs: WebGLContextAttributes = {
         alpha: true,
@@ -405,6 +404,7 @@ const LightRays: React.FC<LightRaysProps> = ({
           saturation: gl.getUniformLocation(program, "saturation"),
           noiseAmount: gl.getUniformLocation(program, "noiseAmount"),
           distortion: gl.getUniformLocation(program, "distortion"),
+          uFade: gl.getUniformLocation(program, "uFade"),
         };
         return true;
       };
@@ -417,14 +417,12 @@ const LightRays: React.FC<LightRaysProps> = ({
       currentColorRef.current = [...initialColor];
       targetColorRef.current = [...initialColor];
 
-      container.replaceChildren(canvas);
-
-      let width = 1;
-      let height = 1;
+      let width = 0;
+      let height = 0;
       let anchor: Vec2 = [0.5, -0.2];
       let baseDir: Vec2 = [0, 1];
 
-      const updatePlacement = () => {
+      const updatePlacement = (): boolean => {
         const rect = container.getBoundingClientRect();
         rectRef.current = {
           left: rect.left,
@@ -436,8 +434,12 @@ const LightRays: React.FC<LightRaysProps> = ({
         // Atmospheric rays have no sharp edges, so 1x CSS resolution avoids
         // shading 4x the pixels on Retina screens with no visible loss.
         const dpr = Math.min(window.devicePixelRatio || 1, 1);
-        width = Math.max(1, Math.round(rect.width * dpr));
-        height = Math.max(1, Math.round(rect.height * dpr));
+        const nextWidth = Math.max(1, Math.round(rect.width * dpr));
+        const nextHeight = Math.max(1, Math.round(rect.height * dpr));
+        const resized = nextWidth !== width || nextHeight !== height;
+
+        width = nextWidth;
+        height = nextHeight;
 
         if (canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
@@ -452,6 +454,7 @@ const LightRays: React.FC<LightRaysProps> = ({
         );
         anchor = placement.anchor;
         baseDir = placement.dir;
+        return resized;
       };
 
       const reducedMotionQuery = window.matchMedia(
@@ -459,16 +462,33 @@ const LightRays: React.FC<LightRaysProps> = ({
       );
       let prefersReducedMotion = reducedMotionQuery.matches;
       let elapsedSec = 0;
+      let fadeElapsedSec = fadeIn ? 0 : FADE_IN_DURATION_SEC;
       let lastFrameTs: number | null = null;
       let isContextLost = false;
 
-      const drawFrame = (dtSec: number) => {
+      const getFadeDuration = () =>
+        prefersReducedMotion ? REDUCED_FADE_DURATION_SEC : FADE_IN_DURATION_SEC;
+
+      const drawFrame = (dtSec: number, snapColor = false) => {
         if (isContextLost || !u) return;
 
         const cfg = configRef.current;
-        elapsedSec += dtSec;
+        if (!prefersReducedMotion && cfg.raysSpeed !== 0) {
+          elapsedSec += dtSec;
+        }
 
-        const colorRate = dtSec > 0 ? 1 - Math.exp(-18 * dtSec) : 1;
+        const fadeDuration = getFadeDuration();
+        if (fadeElapsedSec < fadeDuration) {
+          fadeElapsedSec = Math.min(fadeElapsedSec + dtSec, fadeDuration);
+        }
+        const fadeLinear = fadeDuration > 0 ? fadeElapsedSec / fadeDuration : 1;
+        const fadeEased = 1 - Math.pow(1 - fadeLinear, 3);
+
+        const colorRate = snapColor
+          ? 1
+          : dtSec > 0
+            ? 1 - Math.exp(-18 * dtSec)
+            : 0;
         const target = targetColorRef.current;
         const current = currentColorRef.current;
         if (
@@ -524,8 +544,16 @@ const LightRays: React.FC<LightRaysProps> = ({
         gl.uniform1f(u.saturation, cfg.saturation);
         gl.uniform1f(u.noiseAmount, cfg.noiseAmount);
         gl.uniform1f(u.distortion, cfg.distortion);
+        gl.uniform1f(u.uFade, fadeEased);
 
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      const shouldKeepLooping = () => {
+        const isFading = fadeElapsedSec < getFadeDuration();
+        const isAnimating =
+          !prefersReducedMotion && configRef.current.raysSpeed !== 0;
+        return isFading || isAnimating;
       };
 
       const stopLoop = () => {
@@ -551,7 +579,7 @@ const LightRays: React.FC<LightRaysProps> = ({
 
         drawFrame(dtSec);
 
-        if (!prefersReducedMotion && configRef.current.raysSpeed !== 0) {
+        if (shouldKeepLooping()) {
           rafId = requestAnimationFrame(tick);
         } else {
           rafId = null;
@@ -561,7 +589,7 @@ const LightRays: React.FC<LightRaysProps> = ({
 
       const startLoop = () => {
         if (cancelled || document.hidden || isContextLost) return;
-        if (prefersReducedMotion || configRef.current.raysSpeed === 0) {
+        if (!shouldKeepLooping()) {
           drawFrame(0);
           return;
         }
@@ -581,7 +609,7 @@ const LightRays: React.FC<LightRaysProps> = ({
 
       const handleReducedMotionChange = (e: MediaQueryListEvent) => {
         prefersReducedMotion = e.matches;
-        if (prefersReducedMotion) {
+        if (!shouldKeepLooping()) {
           stopLoop();
           drawFrame(0);
         } else {
@@ -589,16 +617,14 @@ const LightRays: React.FC<LightRaysProps> = ({
         }
       };
 
-      const scheduleResize = () => {
-        if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
-        resizeRaf = requestAnimationFrame(() => {
-          resizeRaf = null;
-          if (cancelled || isContextLost) return;
-          updatePlacement();
-          if (prefersReducedMotion || configRef.current.raysSpeed === 0) {
-            drawFrame(0);
-          }
-        });
+      const handleResize = () => {
+        if (cancelled || isContextLost) return;
+        // Resizing canvas.width/height immediately clears the WebGL drawing
+        // buffer, so repaint synchronously in the same turn to avoid any blank
+        // frame flash during window drag or scrollbar changes.
+        if (updatePlacement()) {
+          drawFrame(0);
+        }
       };
 
       const handleContextLost = (e: Event) => {
@@ -611,48 +637,37 @@ const LightRays: React.FC<LightRaysProps> = ({
         isContextLost = false;
         if (initGlResources()) {
           gl.viewport(0, 0, width, height);
+          drawFrame(0);
           startLoop();
         }
       };
 
       staticRedrawRef.current = () => {
-        if (prefersReducedMotion || configRef.current.raysSpeed === 0) {
-          drawFrame(0);
+        if (!shouldKeepLooping()) {
+          drawFrame(0, true);
         }
       };
 
-      const ro = new ResizeObserver(scheduleResize);
+      updatePlacement();
+      // Paint frame 0 (at uFade=0 when fading in) before attaching the canvas
+      // to the DOM so it can never flash a bright or uninitialized frame.
+      drawFrame(0);
+      container.replaceChildren(canvas);
+
+      const ro = new ResizeObserver(handleResize);
       ro.observe(container);
       document.addEventListener("visibilitychange", handleVisibilityChange);
       reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
       canvas.addEventListener("webglcontextlost", handleContextLost);
       canvas.addEventListener("webglcontextrestored", handleContextRestored);
 
-      updatePlacement();
-      // Paint frame 0 synchronously before revealing the canvas so the first
-      // visible frame is already populated and fades in smoothly.
-      drawFrame(0);
-
-      if (fadeIn) {
-        fadeRaf1 = requestAnimationFrame(() => {
-          fadeRaf2 = requestAnimationFrame(() => {
-            if (!cancelled) {
-              canvas.style.opacity = "1";
-            }
-          });
-        });
-      }
-
-      if (!prefersReducedMotion && configRef.current.raysSpeed !== 0) {
+      if (shouldKeepLooping()) {
         startLoop();
       }
 
       cleanupGl = () => {
         staticRedrawRef.current = null;
         stopLoop();
-        if (fadeRaf1 !== null) cancelAnimationFrame(fadeRaf1);
-        if (fadeRaf2 !== null) cancelAnimationFrame(fadeRaf2);
-        if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
         ro.disconnect();
         document.removeEventListener(
           "visibilitychange",
