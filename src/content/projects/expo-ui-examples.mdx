@@ -1,26 +1,11 @@
-## Overview
+Expo UI Examples is an open-source app of small native UI demos built with **@expo/ui**, available on [GitHub](https://github.com/SchroederNathan/expo-ui-examples). Every screen renders real **SwiftUI** on iOS and real **Jetpack Compose** on Android rather than faking native controls in JavaScript.
 
-Expo UI Examples is an open-source collection of self-contained native UI demos built entirely with **@expo/ui**, available on [GitHub](https://github.com/SchroederNathan/expo-ui-examples). Instead of approximating platform controls in JavaScript, every screen renders real **SwiftUI** views on iOS and real **Jetpack Compose** views on Android.
+## What is inside
 
-## The Challenge
+On iOS, the demos cover Liquid Glass morphing orbs, an Apple Music style tab bar mini player that expands into a full player, animated Swift Charts, SF Symbol animations, numeric text transitions, a keyboard-aware rich text editor, Apple Zoom photo grids, and a native color picker.
 
-Native platform APIs move fast: Liquid Glass surfaces, Swift Charts, Apple Zoom transitions, Material You dynamic color, and foldable hinge sensors all behave differently from traditional React Native views. Developers needed clean, focused reference implementations they could run and drop straight into their own apps.
+On Android, the app includes Material You dynamic color palettes from the device wallpaper, expressive morphing loaders, and Material 3 carousels. Both platforms also share a universal settings screen, a content-sizing bottom sheet, and live hinge-angle demos using `expo-hinge`.
 
-- Show real platform-specific SwiftUI and Jetpack Compose capabilities without burying them inside a sprawling demo app
-- Demonstrate where universal `@expo/ui` components can share one tree cleanly across iOS and Android
-- Keep each example modular enough to copy directly into another Expo project
+## How I organized it
 
-## The Solution
-
-I built a single Expo app structured around isolated example folders under `src/examples/` and a central registry that groups demos by platform (`ios`, `android`, and `universal`). Screens that showcase router-driven transitions wire thin Expo Router routes directly to the example components, keeping every demo easy to read and reuse.
-
-## Key Features
-
-- **iOS SwiftUI Demos:** Liquid Glass (`GlassEffectContainer` morphing orbs and tinted glass), a Tab Bar Mini Player docked via `NativeTabs.BottomAccessory`, animated Swift Charts across every chart type, SF Symbol `symbolEffect` animations, `numericText` counter transitions, a keyboard-aware `ConcentricRectangle` Rich Text Editor, `Link.AppleZoom` photo grids, and a native `ColorPicker`.
-- **Android Jetpack Compose Demos:** Material You palettes seeded from a color or device wallpaper via `useMaterialColors`, expressive morphing `LoadingIndicator` and wavy progress loaders, and hero, multi-browse, and uncontained Material 3 carousels.
-- **Universal Components:** A Universal Settings screen rendering one shared component tree as a SwiftUI `Form` on iOS and a Material 3 grouped list on Android, plus a content-sizing Universal `BottomSheet`.
-- **Foldable Hinge Support:** Live `expo-hinge` angle and posture tracking on both platforms, including adaptive `ArrangementView` panels on iOS.
-
-## Technical Highlights
-
-Because `@expo/ui` bridges straight to native SwiftUI and Jetpack Compose views, the app runs as a native development build rather than Expo Go. iOS icons use native SF Symbols by name while Android uses `@expo/material-symbols`. Each demo stays completely self-contained so developers can inspect the exact modifier chain and drop the folder into their own Expo project without untangling shared abstractions.
+Each demo lives in its own folder under `src/examples/` with all of its components and styles in one place. A small registry lists them by platform, and demos that need custom navigation transitions wire thin Expo Router routes right to that folder. You can copy any example straight into your own Expo project without untangling shared abstractions.

@@ -1,32 +1,15 @@
-## Overview
+Clarity is an open-source speech practice app for iOS and Android, live at [clarityspeech.app](https://clarityspeech.app) and on [GitHub](https://github.com/SchroederNathan/clarity). You can read a passage from the library, paste in your own talk, run a one-minute drill, or just speak off the cuff.
 
-Clarity is an open-source speech companion app for iOS and Android, live at [clarityspeech.app](https://clarityspeech.app) and on [GitHub](https://github.com/SchroederNathan/clarity). Read a built-in passage, paste your own talk, run a one-minute drill, or speak freestyle. Clarity follows along word by word, scores the session, and gives you a concrete next step.
+Most speech tools are either plain teleprompters that give you no feedback or slow recorders that leave you guessing what sounded off. I wanted something that follows you live and tells you what to fix on the next take.
 
-## The Challenge
+## How a session works
 
-Practicing a talk or improving how you speak usually means recording a voice memo and guessing what sounded off. Most existing tools either act like static teleprompters with no feedback or feel slow and cloud-dependent during live speech.
+While you talk, `expo-speech-recognition` streams live text and `expo-audio` records your voice. A custom aligner maps what you said onto the script in real time, even when you skip, repeat, or add words. The screen shows elapsed time, pace in words per minute, and a live waveform.
 
-- Track spoken words accurately in real time even when the speaker skips, repeats, or inserts words
-- Turn raw speech recordings into clear, actionable metrics instead of vague advice
-- Feel instantaneous on cold launch and work reliably offline before syncing across devices
-- Deliver custom native polish across phones and newer foldable hardware
+When you finish, Clarity scores the session out of 100 across articulation, flow, pacing, fillers, and expression. An API route streams a short summary and three tips tied to those numbers. Clarity also keeps a list of words you tripped over so you can hear the pronunciation or practice them in a generated passage.
 
-## The Solution
+## How I built it
 
-I built Clarity with **Expo** and **Convex**, using Expo Router and Clerk for navigation and auth. During a session, `expo-speech-recognition` streams native transcription alongside `expo-audio` recording while a custom incremental aligner maps spoken words onto the reference text in real time.
+I built Clarity with **Expo**, **Convex**, Expo Router, and Clerk. Sessions save to **MMKV** first so the app opens fast and works offline, then sync to Convex once you sign in.
 
-After a session finishes, Clarity scores five speaking dimensions out of 100 and streams grounded coaching tips through Expo Router API routes backed by the Vercel AI SDK. Every session writes to **MMKV** first so cold starts and offline practice never wait on the network, then syncs automatically to Convex once signed in.
-
-## Key Features
-
-- **Guided, Drill & Freestyle Modes:** Practice from a curated library, paste your own script, target a specific skill with a one-minute drill, or answer a random prompt.
-- **Reference-Aware Teleprompter:** Tracks the current spoken word live while displaying elapsed time, WPM pace, and a real-time waveform.
-- **Five-Skill Breakdown:** Scores every session out of 100 across Articulation, Flow, Pacing, Fillers, and Expression, with word-by-word review and audio playback.
-- **AI Coaching & Difficult Words:** Streams a concise summary and three tips grounded in your actual session measurements, tracks tough words with model pronunciation playback, and generates targeted follow-up passages.
-- **Progress Analytics:** Week, month, and all-time charts covering score trends, streaks, skill movement, personal records, and mastered words.
-
-## Technical Highlights
-
-Clarity pairs native speech recognition with optional **Azure Speech** pronunciation assessment for word, syllable, phoneme, fluency, and prosody scoring, while falling back cleanly to local alignment whenever cloud credentials are unavailable.
-
-On the UI side, Clarity uses SF Pro Rounded, Reanimated, Expo Glass Effect, RevenueCat for Clarity Pro subscriptions, and EAS Observe for startup and navigation telemetry. I also built a reusable Swift Expo Module observing `UITraitCollection.verticalBarEdge` so the custom Liquid Glass tab bar morphs live between a vertical side rail and a centered bottom pill across foldable device postures.
+When Azure Speech credentials are set, Clarity adds syllable, phoneme, and prosody scoring on top of local alignment. For foldable iOS hardware, I wrote a Swift Expo Module around `UITraitCollection.verticalBarEdge` so the Liquid Glass tab bar switches between a side rail and a bottom pill as you fold or rotate the device.

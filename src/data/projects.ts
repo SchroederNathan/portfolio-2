@@ -13,9 +13,9 @@ export const projects: Project[] = [
   {
     title: "Expo Services",
     slug: "expo-services",
-    description: "Mobile client for EAS builds, updates, and workflows",
+    description: "Mobile app for EAS builds, updates, and logs",
     longDescription:
-      "The official mobile companion app for Expo Application Services on iOS and Android. Monitor EAS Observe metrics, inspect build and workflow logs, review updates and submissions, and track project health right from your phone or Home Screen widgets.",
+      "The iOS and Android app for Expo Application Services. Check active users and startup times, read build and workflow logs, review updates and submissions, and pin project metrics to your Home Screen.",
     image: "/images/expo-services.png",
     tags: ["Exact", "Expo", "iOS & Android"],
     video: undefined,
@@ -24,9 +24,9 @@ export const projects: Project[] = [
   {
     title: "React Native Motion",
     slug: "rnmotion",
-    description: "Beautiful animation library for React Native",
+    description: "Animation guides and code for React Native",
     longDescription:
-      "A comprehensive animation library and documentation site for React Native and Expo developers. Features production-ready animation patterns like gallery stack carousels and radial menus, with detailed implementation guides, live video previews, and copy-paste ready code.",
+      "An open-source site of React Native animations with video demos, full source code, and step-by-step breakdowns. Each guide includes a prompt you can paste straight into a coding agent.",
     image: "/images/rnmotion.png",
     tags: ["React Native", "Next.js", "MDX"],
     video: undefined,
@@ -35,9 +35,9 @@ export const projects: Project[] = [
   {
     title: "Clarity",
     slug: "clarity",
-    description: "Speech companion app with live word tracking",
+    description: "Speech practice app with live word tracking",
     longDescription:
-      "An open-source speech practice app for iOS and Android built with Expo and Convex. Read guided passages, run one-minute drills, or speak freestyle with a real-time word-aligning teleprompter, five-skill scoring, streaming AI coaching, and offline-first sync.",
+      "An open-source speech practice app for iOS and Android built with Expo and Convex. Read a passage or speak off the cuff while a live teleprompter follows every word, scores your delivery, and gives you specific notes for the next run.",
     image: "/images/clarity.png",
     tags: ["Expo", "React Native", "Convex"],
     video: undefined,
@@ -46,9 +46,9 @@ export const projects: Project[] = [
   {
     title: "Expo UI Examples",
     slug: "expo-ui-examples",
-    description: "Native SwiftUI and Compose demos with @expo/ui",
+    description: "SwiftUI and Compose demos built with @expo/ui",
     longDescription:
-      "An open-source showcase app of self-contained @expo/ui demos built entirely with real SwiftUI on iOS and Jetpack Compose on Android. Covers Liquid Glass, Swift Charts, native tab bar mini players, Apple Zoom transitions, Material You dynamic color, and foldable hinge layouts.",
+      "Small, self-contained demos built with @expo/ui using real SwiftUI on iOS and Jetpack Compose on Android. Covers Liquid Glass, Swift Charts, a tab bar mini player, Apple Zoom, Material You, and foldable hinge layouts.",
     image: "/images/expo-ui-examples.png",
     tags: ["Expo", "SwiftUI", "Jetpack Compose"],
     video: undefined,
@@ -57,9 +57,9 @@ export const projects: Project[] = [
   {
     title: "Amber",
     slug: "amber",
-    description: "AI-organized save-it-for-later app with Expo",
+    description: "Save-it-for-later app with automatic sorting",
     longDescription:
-      "An open-source save-it-for-later app built with Expo, Convex, and the Vercel AI SDK. Drop in links, photos, or notes from the Share Sheet, Siri, or Shortcuts and Amber automatically summarizes, tags, and files them into smart spaces in an offline-first masonry feed.",
+      "An open-source save-it-for-later app built with Expo and Convex. Save a link, photo, or note from anywhere on your phone, and Amber writes a title and summary, tags it, and files it into the right space.",
     image: "/images/amber.png",
     tags: ["Expo", "Convex", "AI SDK"],
     video: undefined,
@@ -68,9 +68,9 @@ export const projects: Project[] = [
   {
     title: "FocusGrid",
     slug: "focusgrid",
-    description: "Productivity app for focused work",
+    description: "Grid-based habit tracker for iOS and Android",
     longDescription:
-      "A minimalist productivity application designed to help users stay focused and accomplish their goals. Features include customizable focus sessions, task management, and progress tracking to boost daily productivity.",
+      "A habit tracker built around a simple daily grid, used by over 1,000 people. Tap a cell to log a habit, keep your streak going, and share grids with friends if you want accountability.",
     image: "/images/focusgrid.png",
     tags: ["React Native", "Expo"],
     video: undefined,
@@ -79,9 +79,9 @@ export const projects: Project[] = [
   {
     title: "ThemeGen",
     slug: "themegen",
-    description: "Theme generator with WCAG contrast auditing",
+    description: "Color palette builder with live WCAG checks",
     longDescription:
-      "A visual theme generator for creating accessible, shareable color palettes. Pick colors, check contrast ratios against WCAG standards, and export production-ready theme code. Features smart shuffle, color locking, light/dark mode, URL sharing, and export to CSS, Tailwind, and SCSS.",
+      "Pick colors, preview them on a real page layout, and check every WCAG contrast ratio as you go. Share any palette through its URL or export straight to CSS, Tailwind, and SCSS.",
     image: "/images/themegen.png",
     tags: ["Next.js", "Tailwind CSS", "WCAG"],
     video: undefined,
