@@ -23,6 +23,9 @@ export default function OGPage() {
           followMouse={false}
           mouseInfluence={0}
           raysColor="#888898"
+          fadeIn={false}
+          deferInit={false}
+          className="opacity-100"
         />
       </div>
 
