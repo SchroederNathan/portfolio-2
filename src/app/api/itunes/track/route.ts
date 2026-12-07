@@ -25,9 +25,14 @@ interface TrackResponse {
   itunes_url: string;
 }
 
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
 async function lookupTrack(trackId: string): Promise<iTunesTrack | null> {
   const response = await fetch(
-    `https://itunes.apple.com/lookup?id=${trackId}&entity=song`
+    `https://itunes.apple.com/lookup?id=${trackId}&entity=song`,
+    { next: { revalidate: 3600 } },
   );
 
   if (!response.ok) {
@@ -45,7 +50,8 @@ async function lookupTrack(trackId: string): Promise<iTunesTrack | null> {
 
 async function searchTrack(query: string): Promise<iTunesTrack | null> {
   const response = await fetch(
-    `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=musicTrack&limit=1`
+    `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=musicTrack&limit=1`,
+    { next: { revalidate: 3600 } },
   );
 
   if (!response.ok) {
@@ -102,12 +108,12 @@ export async function GET(request: NextRequest) {
       itunes_url: track.trackViewUrl,
     };
 
-    return NextResponse.json(response);
+    return NextResponse.json(response, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error("iTunes API error:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to fetch track" },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

@@ -28,8 +28,12 @@ const ProjectsContainer = () => {
           ref={scrollRef}
           className="flex gap-12 overflow-x-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 scrollbar-hide [@media(hover:hover)]:has-[>[data-card]:hover]:[&>[data-card]:not(:hover)]:opacity-50"
         >
-          {projects.map((project) => (
-            <ProjectCard key={project.title} project={project} />
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.title}
+              project={project}
+              priority={index < 2}
+            />
           ))}
         </div>
       </div>

@@ -7,18 +7,9 @@ import "./exposure-fonts.css";
 import "./globals.css";
 
 const satoshi = localFont({
-  src: [
-    {
-      path: "../../public/fonts/satoshi/Satoshi-Variable.ttf",
-      weight: "100 900",
-      style: "normal",
-    },
-    {
-      path: "../../public/fonts/satoshi/Satoshi-VariableItalic.ttf",
-      weight: "100 900",
-      style: "italic",
-    },
-  ],
+  src: "../../public/fonts/satoshi/Satoshi-Variable.ttf",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-satoshi",
   display: "swap",
 });
@@ -36,6 +27,7 @@ const exposure = localFont({
   ],
   variable: "--font-exposure",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -97,6 +89,13 @@ export default function RootLayout({
         <link
           rel="preload"
           href="/fonts/exposure/ExposureTrial[-50].otf"
+          as="font"
+          type="font/otf"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/exposure/ExposureItalicTrial[-30].otf"
           as="font"
           type="font/otf"
           crossOrigin="anonymous"

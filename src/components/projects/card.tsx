@@ -7,9 +7,10 @@ import { ArrowUpRightIcon, LinkIcon } from "../ui/svg-icons";
 
 interface ProjectCardProps {
   project: Project;
+  priority?: boolean;
 }
 
-const ProjectCard = ({ project }: ProjectCardProps) => {
+const ProjectCard = ({ project, priority = false }: ProjectCardProps) => {
   return (
     <Link
       href={`/projects/${project.slug}`}
@@ -57,7 +58,8 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
               src={project.image}
               alt={project.title}
               fill
-              sizes="(max-width: 640px) 100vw, 320px"
+              sizes="320px"
+              priority={priority}
               className={`object-cover transition-opacity duration-200 ease-out ${
                 project.video ? "group-hover:opacity-0" : ""
               }`}
