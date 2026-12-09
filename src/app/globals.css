@@ -116,3 +116,201 @@
     animation: reveal-in-reduced 0.2s ease-out var(--reveal-delay, 0s) backwards;
   }
 }
+
+:root {
+  --ios-sheet-bg: #f2f2f7;
+}
+
+.dark {
+  --ios-sheet-bg: #1c1c1e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --ios-sheet-bg: #1c1c1e;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.homescreen-root {
+  position: relative;
+  z-index: 10;
+  min-height: 100dvh;
+}
+
+.homescreen-device-shell {
+  width: min(100%, 390px);
+  height: min(844px, 92dvh);
+}
+
+@media (max-width: 767px) {
+  .homescreen-device-shell {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .homescreen-root .flex.min-h-\[100dvh\] {
+    padding: 0;
+    min-height: 100dvh;
+  }
+
+  .homescreen-root .flex.min-h-\[100dvh\] > p {
+    display: none;
+  }
+}
+
+.homescreen-device-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 44px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 40px 80px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: #000;
+}
+
+.homescreen-wallpaper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(249, 115, 22, 0.45), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 80% 10%, rgba(99, 102, 241, 0.35), transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(14, 165, 233, 0.3), transparent 55%),
+    linear-gradient(165deg, #1a1033 0%, #0f172a 40%, #020617 100%);
+}
+
+.light .homescreen-wallpaper {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(249, 115, 22, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 80% 10%, rgba(167, 139, 250, 0.4), transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(56, 189, 248, 0.35), transparent 55%),
+    linear-gradient(165deg, #fce7f3 0%, #e0e7ff 45%, #bae6fd 100%);
+}
+
+.ios-widget {
+  border-radius: 20px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.ios-dock {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.dynamic-island {
+  min-height: 34px;
+  min-width: 118px;
+  max-width: min(340px, 92vw);
+  border-radius: 22px;
+  background: #000;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  color: white;
+}
+
+.dynamic-island[data-expanded="true"] {
+  min-width: min(320px, 90vw);
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.ios-widget {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ios-widget-muted {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.light .ios-widget {
+  color: rgba(15, 23, 42, 0.92);
+}
+
+.light .ios-widget-muted {
+  color: rgba(15, 23, 42, 0.62);
+}
+
+.light .ios-widget .text-white,
+.light .ios-widget .text-white\/90,
+.light .ios-widget .text-white\/80,
+.light .ios-widget .text-white\/75,
+.light .ios-widget .text-white\/70,
+.light .ios-widget .text-white\/60 {
+  color: inherit;
+}
+
+.homescreen-root .flex.min-h-\[100dvh\] {
+  overflow-y: auto;
+  min-height: 100dvh;
+}
+
+.live-activity-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+}
+
+.live-activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #34d399;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dynamic-island,
+  .ios-widget,
+  .live-activity-pill {
+    backdrop-filter: none;
+  }
+}

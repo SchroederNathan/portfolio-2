@@ -33,11 +33,11 @@ const exposure = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://nathanschroeder.dev"),
   title: {
-    default: "Nathan Schroeder — Software Engineer & UI/UX Designer",
+    default: "Nathan Schroeder — Developer Success Engineer · Expo",
     template: "%s — Nathan Schroeder",
   },
   description:
-    "Developer Success Engineer at Expo. Software engineer and UI/UX designer specializing in React Native. I build apps used by hundreds of thousands of people.",
+    "Developer Success Engineer at Expo. React Native, iOS widgets, Live Activities, and mobile UI craft — portfolio as an interactive home screen.",
   authors: [{ name: "Nathan Schroeder" }],
   openGraph: {
     title: "Nathan Schroeder — Software Engineer & UI/UX Designer",
