@@ -122,14 +122,10 @@ export async function GET() {
       },
       { headers: CACHE_HEADERS },
     );
-  } catch (error) {
-    console.error("Top track API error:", error);
+  } catch {
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message : "Failed to fetch top track",
-      },
-      { status: 500, headers: { "Cache-Control": "no-store" } },
+      { unavailable: true as const },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

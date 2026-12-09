@@ -170,7 +170,15 @@
 
 .homescreen-device-shell {
   width: min(100%, 390px);
-  height: min(844px, 92dvh);
+  height: min(844px, calc(100dvh - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+
+@media (min-width: 768px) {
+  .homescreen-device-shell {
+    max-height: calc(100dvh - 1.25rem);
+    height: min(844px, calc(100dvh - 1.25rem));
+  }
 }
 
 @media (max-width: 767px) {
@@ -178,6 +186,7 @@
     width: 100%;
     max-width: 100%;
     height: 100dvh;
+    max-height: 100dvh;
     border-radius: 0 !important;
     box-shadow: none !important;
   }
@@ -185,6 +194,7 @@
   .homescreen-root .flex.min-h-\[100dvh\] {
     padding: 0;
     min-height: 100dvh;
+    height: 100dvh;
   }
 
   .homescreen-root .flex.min-h-\[100dvh\] > p {
@@ -283,6 +293,40 @@
 .homescreen-root .flex.min-h-\[100dvh\] {
   overflow-y: auto;
   min-height: 100dvh;
+}
+
+.icon-pages-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.icon-pages-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding-bottom: 0.25rem;
+}
+
+.ios-icon-squircle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+.light .icon-pages-track + div button {
+  background-color: rgba(15, 23, 42, 0.35);
+}
+
+.light .icon-pages-track + div button[aria-selected="true"] {
+  background-color: rgba(15, 23, 42, 0.85);
 }
 
 .live-activity-pill {

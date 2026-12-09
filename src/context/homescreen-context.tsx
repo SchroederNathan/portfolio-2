@@ -3,15 +3,20 @@
 import { getAppById, type HomeScreenApp } from "@/data/homescreen-apps";
 import { playTapSound } from "@/lib/haptic-sound";
 import {
+  getSoundsEnabledServerSnapshot,
+  getSoundsEnabledSnapshot,
+  setSoundsEnabledPersisted,
+  subscribeSoundsEnabled,
+} from "@/lib/sounds-preference";
+import {
   createContext,
   useCallback,
   useContext,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
-
-const SOUND_KEY = "nate-portfolio-sounds";
 
 interface HomeScreenContextValue {
   openAppId: string | null;
@@ -33,22 +38,14 @@ export function HomeScreenProvider({ children }: { children: ReactNode }) {
   const [openAppId, setOpenAppId] = useState<string | null>(null);
   const [islandExpanded, setIslandExpanded] = useState(false);
   const [jiggleMode, setJiggleMode] = useState(false);
-  const [soundsEnabled, setSoundsEnabledState] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return localStorage.getItem(SOUND_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const soundsEnabled = useSyncExternalStore(
+    subscribeSoundsEnabled,
+    getSoundsEnabledSnapshot,
+    getSoundsEnabledServerSnapshot,
+  );
 
   const setSoundsEnabled = useCallback((v: boolean) => {
-    setSoundsEnabledState(v);
-    try {
-      localStorage.setItem(SOUND_KEY, v ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
+    setSoundsEnabledPersisted(v);
   }, []);
 
   const tap = useCallback(() => {

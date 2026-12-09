@@ -1,10 +1,11 @@
 "use client";
 
+import AppIconGlyph from "@/components/homescreen/app-icon-glyph";
+import { getIconToken } from "@/data/app-icon-tokens";
 import type { HomeScreenApp } from "@/data/homescreen-apps";
 import { useHomeScreen } from "@/context/homescreen-context";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
-import Image from "next/image";
 
 interface AppIconProps {
   app: HomeScreenApp;
@@ -14,20 +15,22 @@ interface AppIconProps {
 
 export default function AppIcon({ app, size = "grid", className }: AppIconProps) {
   const { launchApp, jiggleMode } = useHomeScreen();
-  const dim = size === "dock" ? 58 : 60;
+  const dim = size === "dock" ? 58 : 54;
+  const token = getIconToken(app.id);
+  const displayName = token.label ?? app.name;
 
   return (
     <motion.button
       type="button"
       className={cn(
         "flex flex-col items-center gap-1.5 text-center touch-manipulation select-none",
-        size === "grid" ? "w-[76px]" : "w-[70px]",
+        size === "grid" ? "w-[70px]" : "w-[70px]",
         className,
       )}
       onClick={() => launchApp(app.id)}
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 500, damping: 28 }}
-      aria-label={`Open ${app.name}`}
+      aria-label={`Open ${displayName}`}
       animate={
         jiggleMode
           ? {
@@ -38,28 +41,15 @@ export default function AppIcon({ app, size = "grid", className }: AppIconProps)
       }
     >
       <span
-        className="relative overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
+        className="ios-icon-squircle relative flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
         style={{
           width: dim,
           height: dim,
           borderRadius: size === "dock" ? 14 : 13.5,
+          background: token.gradient,
         }}
       >
-        {app.iconSrc ? (
-          <Image
-            src={app.iconSrc}
-            alt=""
-            fill
-            sizes={`${dim}px`}
-            className="object-cover"
-          />
-        ) : (
-          <span
-            className="block h-full w-full"
-            style={{ background: app.iconGradient }}
-            aria-hidden
-          />
-        )}
+        <AppIconGlyph glyph={token.glyph} className="h-[58%] w-[58%]" />
       </span>
       <span
         className={cn(
@@ -67,7 +57,7 @@ export default function AppIcon({ app, size = "grid", className }: AppIconProps)
           size === "dock" && "text-[10px]",
         )}
       >
-        {app.name}
+        {displayName}
       </span>
     </motion.button>
   );

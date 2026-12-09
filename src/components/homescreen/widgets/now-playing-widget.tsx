@@ -23,7 +23,7 @@ export default function NowPlayingWidget() {
     fetch("/api/spotify/top-track", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.name) setTrack(data);
+        if (data?.name && !data?.unavailable) setTrack(data);
       })
       .catch(() => {});
     return () => controller.abort();

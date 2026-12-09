@@ -16,8 +16,8 @@ export default function HomeScreenExperience() {
           Nathan Schroeder — Developer Success Engineer at Expo, React Native and mobile UI
         </h1>
 
-        <div className="flex min-h-[100dvh] flex-col items-center justify-start px-3 py-6 md:justify-center md:py-10">
-          <p className="mb-4 max-w-md text-center text-sm text-muted md:mb-6">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-start px-3 py-4 md:justify-center md:py-6">
+          <p className="mb-4 max-w-md text-center text-sm text-muted md:hidden">
             Tap an app. Drag sheets down to dismiss.{" "}
             <Link href="/plain" className="text-primary underline-offset-2 hover:underline">
               Resume view
