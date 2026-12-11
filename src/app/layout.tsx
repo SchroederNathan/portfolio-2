@@ -1,5 +1,5 @@
 import { ThemeProvider } from "@/components/theme-provider";
-import LightRaysWrapper from "@/components/ui/light-rays-wrapper";
+import SnowfallWrapper from "@/components/ui/snowfall-wrapper";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
@@ -155,9 +155,7 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
         >
-          <div className="fixed inset-0 pointer-events-none z-0">
-            <LightRaysWrapper />
-          </div>
+          <SnowfallWrapper />
           {children}
         </ThemeProvider>
         <Analytics />
